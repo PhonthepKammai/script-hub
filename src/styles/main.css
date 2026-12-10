@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens as RGB channels so Tailwind alpha (bg-zone/75) works. */
+@layer base {
+  :root {
+    --bg: 255 255 255;          /* #FFFFFF */
+    --surface: 250 250 250;     /* #FAFAFA */
+    --surface-2: 248 250 252;   /* slate-50 */
+    --border: 228 228 231;      /* zinc-200 */
+    --fg: 24 24 27;
+    --muted: 113 113 122;
+    --primary: 249 115 22;      /* orange-500 */
+    --primary-strong: 234 88 12;/* orange-600 */
+    --primary-fg: 255 255 255;
+    --ring: 249 115 22;
+    --zone: 255 247 237;        /* orange-50 */
+    --zone-border: 254 215 170; /* orange-200 */
+    --success: 22 163 74;
+    --danger: 220 38 38;
+    --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+    color-scheme: light;
+  }
+  .dark {
+    --bg: 9 9 11;               /* zinc-950 */
+    --surface: 24 24 27;        /* zinc-900 */
+    --surface-2: 39 39 42;
+    --border: 63 63 70;         /* zinc-700 */
+    --fg: 244 244 245;
+    --muted: 161 161 170;
+    --primary: 249 115 22;      /* orange-500 */
+    --primary-strong: 251 146 60; /* orange-400: hover/active stays legible on dark */
+    --primary-fg: 24 24 27;
+    --ring: 251 146 60;
+    --zone: 39 39 42;           /* zinc-800 */
+    --zone-border: 63 63 70;    /* zinc-700 */
+    color-scheme: dark;
+  }
+  body { @apply bg-bg text-fg antialiased; }
+  :focus-visible { @apply outline-none ring-2 ring-ring/60 ring-offset-1 ring-offset-bg; }
+}
+
+@layer components {
+  /* Snappy motion primitives (transform/opacity only). */
+  .t-snap { @apply transition-[transform,opacity,box-shadow,background-color,border-color] duration-150 ease-snap; }
+  .press  { @apply t-snap hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99]; }
+  .card-copy { @apply press cursor-pointer rounded-xl border border-border bg-bg shadow-sm hover:shadow-md hover:border-primary/40; }
+  .zone-box  { @apply cursor-default rounded-lg border border-zone-border/80 bg-zone/75; } /* checklist + variables */
+  .btn-primary { @apply press rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-strong; }
+  .chip { @apply inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs; }
+  .chip-active { @apply border-primary bg-primary/10 text-primary-strong; }
+}
+
+/* Vue <Transition> classes */
+.fade-enter-active, .fade-leave-active { transition: opacity 120ms var(--ease-snap); }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+.pop-enter-active, .pop-leave-active { transition: transform 160ms var(--ease-snap), opacity 160ms var(--ease-snap); }
+.pop-enter-from, .pop-leave-to { transform: scale(0.96); opacity: 0; }
+.slide-right-enter-active, .slide-right-leave-active { transition: transform 200ms var(--ease-snap), opacity 200ms var(--ease-snap); }
+.slide-right-enter-from, .slide-right-leave-to { transform: translateX(100%); opacity: 0.6; }
+.list-move, .list-enter-active, .list-leave-active { transition: transform 180ms var(--ease-snap), opacity 180ms var(--ease-snap); }
+.list-enter-from, .list-leave-to { opacity: 0; transform: translateY(6px); }
+.list-leave-active { position: absolute; } /* lets siblings glide into place */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@layer components {
+  .btn-ghost { @apply press rounded-lg border border-border bg-bg px-3 py-1.5 text-sm hover:border-primary/40 disabled:opacity-50; }
+  .input { @apply rounded-lg border border-border bg-bg px-2 py-1.5 text-sm focus:border-primary; }
+  .card-section { @apply rounded-xl border border-border bg-surface p-4; }
+  .btn-primary:disabled { @apply opacity-50; }
+}
+
+/* Pressing an interactive sub-control must not "press" the whole card (it would imply a copy). */
+.card-copy:has(.no-copy:active) { transform: none; }
